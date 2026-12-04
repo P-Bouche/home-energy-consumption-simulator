@@ -21,12 +21,12 @@ const TABS: readonly { id: WorkspaceTab; label: string; testId: string }[] = [
 ];
 
 /**
- * Post-import workspace (UX audit F2/F3, US 2 + 3): one header with the single
- * primary action « Lancer la simulation » and the persistent « Voir le modèle
- * 3D » link, then one tab per dominant region — Synthèse (landing), Rapport
- * d'import, Éditeur du bâtiment, Scénarios de rénovation. All tab panels stay
- * mounted so their stores keep loading; inactive panels are just hidden.
- * Presentation only: the stores own every flow, panels keep their props.
+ * Post-import workspace (visual redesign): a sticky app bar with the building
+ * identity and the single primary action « Lancer la simulation » plus the
+ * persistent « Voir le modèle 3D » link, then a segmented tab bar — Synthèse
+ * (landing), Rapport d'import, Corriger le bâtiment, Scénarios de rénovation.
+ * All tab panels stay mounted so their stores keep loading; inactive panels
+ * are just hidden. Presentation only: the stores own every flow.
  */
 export function WorkspaceShell({
   buildingId,
@@ -40,40 +40,84 @@ export function WorkspaceShell({
   const run = useSimulationStore((s) => s.run);
 
   return (
-    <Box sx={{ mt: 3 }} data-testid="workspace">
-      <Paper
-        variant="outlined"
-        sx={{ p: 2, display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}
-        data-testid="workspace-header"
+    <Box sx={{ mt: 4 }} data-testid="workspace">
+      <Box
+        sx={{
+          position: 'sticky',
+          top: 8,
+          zIndex: 1100,
+          mb: 2
+        }}
       >
-        <Typography variant="h6" component="h2">
-          Espace de travail
-        </Typography>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, ml: 'auto', flexWrap: 'wrap' }}>
-          <Button
-            variant="contained"
-            startIcon={<BoltIcon />}
-            onClick={() => void run(buildingId)}
-            disabled={status === 'running' || status === 'queued'}
-            data-testid="run-simulation"
-          >
-            Lancer la simulation
-          </Button>
-          {cached && (
-            <Chip color="success" label="résultat servi depuis le cache (moteur non rappelé)" data-testid="cached-badge" />
-          )}
-          <Button
-            variant="outlined"
-            startIcon={<ViewInArIcon />}
-            data-testid="view-3d"
-            onClick={() => {
-              window.location.hash = `#/building/${buildingId}`;
-            }}
-          >
-            Voir le modèle 3D
-          </Button>
-        </Box>
-      </Paper>
+        <Paper
+          elevation={0}
+          sx={{
+            p: 1.5,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 2,
+            flexWrap: 'wrap',
+            border: '1px solid',
+            borderColor: 'divider',
+            borderRadius: 3,
+            backgroundColor: 'rgba(255, 253, 248, 0.9)',
+            backdropFilter: 'blur(8px)'
+          }}
+          data-testid="workspace-header"
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minWidth: 0 }}>
+            <Box
+              sx={{
+                width: 34,
+                height: 34,
+                borderRadius: 2,
+                backgroundColor: 'primary.main',
+                color: 'primary.contrastText',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0
+              }}
+            >
+              <BoltIcon fontSize="small" />
+            </Box>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography variant="h6" component="h2" sx={{ lineHeight: 1.2, fontSize: '1.05rem' }} noWrap>
+                Espace de travail
+              </Typography>
+              {report.dpeNumber !== null && (
+                <Typography variant="caption" color="text.secondary" noWrap sx={{ display: 'block' }}>
+                  DPE {report.dpeNumber}
+                </Typography>
+              )}
+            </Box>
+          </Box>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, ml: 'auto', flexWrap: 'wrap' }}>
+            <Button
+              variant="contained"
+              startIcon={<BoltIcon />}
+              onClick={() => void run(buildingId)}
+              disabled={status === 'running' || status === 'queued'}
+              data-testid="run-simulation"
+            >
+              Lancer la simulation
+            </Button>
+            {cached && (
+              <Chip color="success" label="résultat servi depuis le cache (moteur non rappelé)" data-testid="cached-badge" />
+            )}
+            <Button
+              variant="outlined"
+              startIcon={<ViewInArIcon />}
+              data-testid="view-3d"
+              onClick={() => {
+                window.location.hash = `#/building/${buildingId}`;
+              }}
+            >
+              Voir le modèle 3D
+            </Button>
+          </Box>
+        </Paper>
+      </Box>
 
       {(status === 'running' || status === 'queued') && (
         <Box sx={{ mt: 1 }}>
@@ -95,7 +139,7 @@ export function WorkspaceShell({
         variant="scrollable"
         scrollButtons="auto"
         allowScrollButtonsMobile
-        sx={{ mt: 2 }}
+        sx={{ mt: 1 }}
         data-testid="workspace-tabs"
       >
         {TABS.map((t) => (
@@ -110,42 +154,44 @@ export function WorkspaceShell({
         ))}
       </Tabs>
 
-      <Box
-        role="tabpanel"
-        hidden={tab !== 'synthese'}
-        id="workspace-panel-synthese"
-        aria-labelledby="workspace-tab-synthese"
-        data-testid="panel-synthese"
-      >
-        <SynthesePanel report={report} onGoToScenarios={() => setTab('scenarios')} />
-        <SimulationPanel buildingId={buildingId} />
-      </Box>
-      <Box
-        role="tabpanel"
-        hidden={tab !== 'report'}
-        id="workspace-panel-report"
-        aria-labelledby="workspace-tab-report"
-        data-testid="panel-report"
-      >
-        <ImportReportView report={report} />
-      </Box>
-      <Box
-        role="tabpanel"
-        hidden={tab !== 'editor'}
-        id="workspace-panel-editor"
-        aria-labelledby="workspace-tab-editor"
-        data-testid="panel-editor"
-      >
-        <BuildingEditorPanel buildingId={buildingId} onGoToScenarios={() => setTab('scenarios')} />
-      </Box>
-      <Box
-        role="tabpanel"
-        hidden={tab !== 'scenarios'}
-        id="workspace-panel-scenarios"
-        aria-labelledby="workspace-tab-scenarios"
-        data-testid="panel-scenarios"
-      >
-        <ScenarioPanel buildingId={buildingId} />
+      <Box sx={{ mt: 2.5 }}>
+        <Box
+          role="tabpanel"
+          hidden={tab !== 'synthese'}
+          id="workspace-panel-synthese"
+          aria-labelledby="workspace-tab-synthese"
+          data-testid="panel-synthese"
+        >
+          <SynthesePanel report={report} onGoToScenarios={() => setTab('scenarios')} />
+          <SimulationPanel buildingId={buildingId} />
+        </Box>
+        <Box
+          role="tabpanel"
+          hidden={tab !== 'report'}
+          id="workspace-panel-report"
+          aria-labelledby="workspace-tab-report"
+          data-testid="panel-report"
+        >
+          <ImportReportView report={report} />
+        </Box>
+        <Box
+          role="tabpanel"
+          hidden={tab !== 'editor'}
+          id="workspace-panel-editor"
+          aria-labelledby="workspace-tab-editor"
+          data-testid="panel-editor"
+        >
+          <BuildingEditorPanel buildingId={buildingId} onGoToScenarios={() => setTab('scenarios')} />
+        </Box>
+        <Box
+          role="tabpanel"
+          hidden={tab !== 'scenarios'}
+          id="workspace-panel-scenarios"
+          aria-labelledby="workspace-tab-scenarios"
+          data-testid="panel-scenarios"
+        >
+          <ScenarioPanel buildingId={buildingId} />
+        </Box>
       </Box>
     </Box>
   );

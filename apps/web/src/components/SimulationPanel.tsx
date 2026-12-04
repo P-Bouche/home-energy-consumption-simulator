@@ -36,8 +36,11 @@ export function SimulationPanel({ buildingId }: { readonly buildingId: string })
             <Typography variant="body2">Voir la sortie brute du moteur</Typography>
           </AccordionSummary>
           <AccordionDetails>
-            <Paper variant="outlined" sx={{ p: 1, maxHeight: 260, overflow: 'auto' }}>
-              <pre data-testid="raw-output" style={{ margin: 0, fontSize: 11 }}>
+            <Paper
+              variant="outlined"
+              sx={{ p: 1.5, maxHeight: 260, overflow: 'auto', backgroundColor: 'primary.dark', borderColor: 'primary.dark' }}
+            >
+              <pre data-testid="raw-output" style={{ margin: 0, fontSize: 11, color: '#e8f0ec' }}>
                 {JSON.stringify(result.rawEngineOutput, null, 2)}
               </pre>
             </Paper>
