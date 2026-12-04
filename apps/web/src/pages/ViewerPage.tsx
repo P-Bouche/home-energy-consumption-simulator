@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { Alert, AppBar, Box, Button, FormControlLabel, LinearProgress, Switch, Toolbar, Typography } from '@mui/material';
+import { Alert, AppBar, Box, Button, FormControlLabel, LinearProgress, Paper, Switch, Toolbar, Typography } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { Canvas, useThree } from '@react-three/fiber';
 import { ContactShadows, OrbitControls } from '@react-three/drei';
@@ -127,16 +127,22 @@ export function ViewerPage({ buildingId }: Readonly<{ buildingId: string }>) {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
-      <AppBar position="static" color="default" elevation={1}>
-        <Toolbar variant="dense" sx={{ gap: 2, flexWrap: 'wrap' }}>
-          <Button variant="outlined" size="small" startIcon={<ArrowBackIcon />} onClick={() => window.location.assign('#/')}>
+      <AppBar position="static" color="primary" elevation={0}>
+        <Toolbar variant="dense" sx={{ gap: 2, flexWrap: 'wrap', py: 0.5 }}>
+          <Button
+            variant="outlined"
+            size="small"
+            startIcon={<ArrowBackIcon />}
+            onClick={() => window.location.assign('#/')}
+            sx={{ color: 'primary.contrastText', borderColor: 'rgba(253, 251, 245, 0.45)' }}
+          >
             Import DPE
           </Button>
           <Box sx={{ minWidth: 0 }}>
-            <Typography variant="h6" component="h1" noWrap>
+            <Typography variant="h6" component="h1" noWrap sx={{ lineHeight: 1.2, fontSize: '1.05rem' }}>
               Modèle 3D{dpeNumber !== null ? ` — ${dpeNumber}` : ''}
             </Typography>
-            <Typography variant="caption" noWrap sx={{ display: 'block', fontFamily: 'monospace' }}>
+            <Typography variant="caption" noWrap sx={{ display: 'block', fontFamily: 'monospace', opacity: 0.75 }}>
               {buildingId}
             </Typography>
           </Box>
@@ -144,39 +150,16 @@ export function ViewerPage({ buildingId }: Readonly<{ buildingId: string }>) {
             data-testid="room-labels-toggle"
             control={<Switch size="small" checked={showRoomLabels} onChange={() => toggleRoomLabels()} />}
             label="Étiquettes des pièces"
+            sx={{ color: 'primary.contrastText', '& .MuiFormControlLabel-label': { fontSize: '0.8rem' } }}
           />
           {simulation !== null && (
             <FormControlLabel
               data-testid="heat-loss-toggle"
               control={<Switch size="small" checked={showHeatLoss} onChange={() => toggleHeatLoss()} />}
               label="Pertes de chaleur"
+              sx={{ color: 'primary.contrastText', '& .MuiFormControlLabel-label': { fontSize: '0.8rem' } }}
             />
           )}
-          <Box data-testid="confidence-legend" sx={{ display: 'flex', alignItems: 'center', gap: 1, ml: 'auto' }}>
-            <span
-              title="élément inféré"
-              style={{
-                width: 14,
-                height: 12,
-                display: 'inline-block',
-                borderRadius: 2,
-                border: '1px solid rgba(140, 84, 20, 0.5)',
-                background: 'repeating-linear-gradient(45deg, rgba(140, 84, 20, 0.45) 0 1px, transparent 1px 4px)'
-              }}
-            />
-            <Typography variant="caption">inféré</Typography>
-            <Box
-              sx={{
-                width: 110,
-                height: 10,
-                borderRadius: 1,
-                border: '1px solid rgba(0, 0, 0, 0.25)',
-                background: 'linear-gradient(90deg, #2e7d32 0%, #f9a825 50%, #c62828 100%)'
-              }}
-            />
-            <Typography variant="caption">0&nbsp;%</Typography>
-            <Typography variant="caption">part max</Typography>
-          </Box>
         </Toolbar>
       </AppBar>
       {status === 'loading' && <LinearProgress />}
@@ -209,7 +192,7 @@ export function ViewerPage({ buildingId }: Readonly<{ buildingId: string }>) {
                 dpr={[1, 2]}
                 gl={{ antialias: true, alpha: true, toneMapping: ACESFilmicToneMapping }}
                 camera={{ position: frame.position, fov: 50, near: 0.1, far: 2000 }}
-                style={{ background: 'linear-gradient(180deg, #a9c8e8 0%, #d8e9f7 55%, #e9efe1 100%)' }}
+                style={{ background: 'linear-gradient(180deg, #9db9d9 0%, #cfdfef 55%, #e9efe0 100%)' }}
               >
                 <hemisphereLight args={['#cfe4ff', '#8f9a76', 0.85]} />
                 <SunLight center={layout.center} size={layout.size} height={layout.height} />
@@ -235,6 +218,50 @@ export function ViewerPage({ buildingId }: Readonly<{ buildingId: string }>) {
                 <BuildingModel />
               </Canvas>
               <ViewerOverlays />
+              <Paper
+                data-testid="confidence-legend"
+                elevation={0}
+                sx={{
+                  position: 'absolute',
+                  left: 12,
+                  bottom: 12,
+                  zIndex: 10,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1,
+                  px: 1.5,
+                  py: 0.75,
+                  borderRadius: 2,
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  backgroundColor: 'rgba(255, 253, 248, 0.88)',
+                  backdropFilter: 'blur(6px)'
+                }}
+              >
+                <span
+                  title="élément inféré"
+                  style={{
+                    width: 14,
+                    height: 12,
+                    display: 'inline-block',
+                    borderRadius: 2,
+                    border: '1px solid rgba(140, 84, 20, 0.5)',
+                    background: 'repeating-linear-gradient(45deg, rgba(140, 84, 20, 0.45) 0 1px, transparent 1px 4px)'
+                  }}
+                />
+                <Typography variant="caption">inféré</Typography>
+                <Box
+                  sx={{
+                    width: 110,
+                    height: 10,
+                    borderRadius: 1,
+                    border: '1px solid rgba(0, 0, 0, 0.25)',
+                    background: 'linear-gradient(90deg, #2e7d32 0%, #f9a825 50%, #c62828 100%)'
+                  }}
+                />
+                <Typography variant="caption">0&nbsp;%</Typography>
+                <Typography variant="caption">part max</Typography>
+              </Paper>
               <div data-testid="mesh-hash" data-hash={geometry.meshHash} style={{ display: 'none' }} />
             </>
           )}
